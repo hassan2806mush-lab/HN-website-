@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Private World ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Cairo:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink-bg: #f8c8d3; --main-pink: #d81b60; --soft-pink: #fce4ec; }
+        body { background-color: var(--pink-bg); margin: 0; padding: 0; font-family: 'Cairo', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        /* شاشة الترحيب */
+        #intro-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--pink-bg); display: flex; justify-content: center; align-items: center; z-index: 1000; transition: 1s; }
+        .intro-msg { font-family: 'Great Vibes', cursive; color: var(--main-pink); font-size: 2.5rem; text-align: center; }
+
+        /* شاشة الدخول */
+        #login { display: none; height: 100vh; flex-direction: column; justify-content: center; align-items: center; width: 100%; }
+        .password-content { background: white; padding: 35px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); text-align: center; max-width: 400px; width: 85%; }
+        input[type="password"] { width: 80%; padding: 12px; margin-bottom: 20px; border: 1px solid #eee; border-radius: 12px; text-align: center; outline: none; font-size: 1.2rem; }
+        .enter-btn { background-color: var(--main-pink); color: white; border: none; padding: 12px 45px; border-radius: 12px; cursor: pointer; font-weight: bold; }
+
+        /* المحتوى الرئيسي */
+        #main-content { display: none; width: 100%; max-width: 500px; padding: 20px; animation: fadeIn 1.5s; }
+        .box { background: white; border-radius: 25px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: relative; }
+        .title-text { font-family: 'Great Vibes', cursive; color: var(--main-pink); font-size: 2rem; margin-bottom: 10px; display: block; text-align: center; }
+        
+        /* أدوات الإضافة */
+        .admin-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; background: #fff5f7; padding: 15px; border-radius: 15px; }
+        .admin-tools input { padding: 8px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+        .add-btn { background: var(--main-pink); color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+
+        /* قائمة الأغاني */
+        .song-item { display: flex; justify-content: space-between; align-items: center; background: #fce4ec; padding: 10px 15px; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid var(--main-pink); }
+        .song-item a { color: var(--main-pink); text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+        .del-btn { color: red; cursor: pointer; font-weight: bold; font-size: 1.1rem; margin-left: 10px; }
+
+        /* معرض الصور مع زر الحذف */
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .img-container { position: relative; width: 100%; height: 110px; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+        .img-del { position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.7); color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 12px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen"><h1 class="intro-msg">Welcome my love, enjoy your stay</h1></div>
+
+    <div id="login">
+        <div class="password-content">
+            <h3 style="font-family: 'Great Vibes', cursive; color: var(--main-pink);">Enter our special date</h3>
+            <input type="password" id="passCode" placeholder="28/6/2009">
+            <br>
+            <button class="enter-btn" onclick="checkPass()">Enter</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="box">
+            <span class="title-text">My Dearest Naboushti..</span>
+            <p id="main-msg" style="font-family: 'Dancing Script', cursive; font-size: 1.3rem; color: #444; text-align: center;">
+                Every moment with you is a treasure. This place is for us.
+            </p>
+        </div>
+
+        <div class="box">
+            <span class="title-text">Our Music</span>
+            <div class="admin-tools">
+                <input type="text" id="songName" placeholder="اسم الأغنية">
+                <input type="text" id="songUrl" placeholder="رابط الأغنية (يوتيوب)">
+                <button class="add-btn" onclick="addSong()">Add Song ❤️</button>
+            </div>
+            <div id="songsList"></div>
+        </div>
+
+        <div class="box">
+            <span class="title-text">Our Gallery</span>
+            <div style="text-align:center">
+                <label for="fileInp" class="add-btn" style="display:inline-block; padding: 10px 20px;">Upload Photos</label>
+                <input type="file" id="fileInp" multiple style="display:none" onchange="uploadImgs(event)">
+            </div>
+            <div class="gallery-grid" id="photoGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // التحكم بالشاشات
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.display = 'none';
+                document.getElementById('login').style.display = 'flex';
+            }, 2500);
+        };
+
+        function checkPass() {
+            if(document.getElementById('passCode').value === "28/6/2009") {
+                document.getElementById('login').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            } else { alert("Wrong code, my love!"); }
+        }
+
+        // إضافة وحذف الأغاني
+        function addSong() {
+            const name = document.getElementById('songName').value;
+            const url = document.getElementById('songUrl').value;
+            if(!name || !url) return;
+            const div = document.createElement('div');
+            div.className = 'song-item';
+            div.innerHTML = `<a href="${url}" target="_blank">🎵 ${name}</a> <span class="del-btn" onclick="this.parentElement.remove()">×</span>`;
+            document.getElementById('songsList').appendChild(div);
+            document.getElementById('songName').value = ''; document.getElementById('songUrl').value = '';
+        }
+
+        // رفع وحذف الصور
+        function uploadImgs(e) {
+            const files = e.target.files;
+            const grid = document.getElementById('photoGrid');
+            for(let f of files) {
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    const container = document.createElement('div');
+                    container.className = 'img-container';
+                    container.innerHTML = `<img src="${ev.target.result}"><div class="img-del" onclick="this.parentElement.remove()">×</div>`;
+                    grid.appendChild(container);
+                };
+                r.readAsDataURL(f);
+            }
+        }
+    </script>
+</body>
+</html>
